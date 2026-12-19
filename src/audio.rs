@@ -11,14 +11,14 @@ pub fn set_enabled(enabled: bool) {
 }
 
 pub fn play_startup() {
-    play_mp3_bytes(SOUND_STARTUP_MP3);
+    play_mp3(SOUND_STARTUP_MP3);
 }
 
 pub fn play_notification() {
-    play_mp3_bytes(SOUND_NOTI_MP3);
+    play_mp3(SOUND_NOTI_MP3);
 }
 
-fn play_mp3_bytes(bytes: &'static [u8]) {
+fn play_mp3(bytes: &'static [u8]) {
     if !SOUND_ENABLED.load(Ordering::Relaxed) {
         return;
     }
@@ -29,8 +29,7 @@ fn play_mp3_bytes(bytes: &'static [u8]) {
         let Ok(sink) = rodio::Sink::try_new(&handle) else {
             return;
         };
-        let cursor = Cursor::new(bytes);
-        if let Ok(source) = rodio::Decoder::new(cursor) {
+        if let Ok(source) = rodio::Decoder::new(Cursor::new(bytes)) {
             sink.append(source);
             sink.sleep_until_end();
         }

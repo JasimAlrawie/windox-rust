@@ -1,33 +1,35 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod app;
 mod apps;
 mod assets;
 mod audio;
+mod shell;
 mod state;
 mod theme;
 
-use app::WindoxApp;
-use eframe::egui;
+use assets::WindoxAssets;
+use gpui::{
+    px, size, App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions,
+};
+use shell::WindoxShell;
 
-fn main() -> eframe::Result<()> {
-    let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Windox")
-        .with_inner_size([1280.0, 720.0])
-        .with_min_inner_size([800.0, 500.0]);
-
-    if let Some(icon) = assets::load_window_icon() {
-        viewport = viewport.with_icon(icon);
-    }
-
-    let options = eframe::NativeOptions {
-        viewport,
-        ..Default::default()
-    };
-
-    eframe::run_native(
-        "Windox",
-        options,
-        Box::new(|cc| Ok(Box::new(WindoxApp::new(cc)))),
-    )
+fn main() {
+    gpui_platform::application()
+        .with_assets(WindoxAssets)
+        .run(|cx: &mut App| {
+            let bounds = Bounds::centered(None, size(px(1280.0), px(720.0)), cx);
+            cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    titlebar: Some(TitlebarOptions {
+                        title: Some("Windox".into()),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+                |_window, cx| cx.new(WindoxShell::new),
+            )
+            .expect("failed to open Windox window");
+            cx.activate(true);
+        });
 }

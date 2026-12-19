@@ -1,65 +1,50 @@
-use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use eframe::egui::{Pos2, Vec2};
-
-use crate::apps::code_editor::CodeEditorState;
-use crate::apps::extra_apps::{AlarmState, MoviesState};
-use crate::apps::file_manager::FileManagerState;
-use crate::apps::js_playground::JsPlaygroundState;
-use crate::apps::kelogram::KeloGramState;
-use crate::apps::krome::KromeState;
-use crate::apps::minecraft::MinecraftState;
-use crate::apps::py_playground::PyPlaygroundState;
-use crate::apps::task_manager::TaskManagerState;
-use crate::apps::terminal::TerminalState;
 use crate::theme::ThemeKind;
 
-/// All 17 apps in exact order from src/lib/apps.json
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum AppKind {
+    Files,
+    VSCode,
+    Terminal,
+    Minecraft,
+    TaskManager,
+    Settings,
+    Krome,
+    Store,
+    Home,
     Alarm,
     Bin,
-    Files,
-    Home,
-    Krome,
     Movies,
-    Store,
-    Terminal,
     Voice,
     KeloGram,
-    TaskManager,
-    VSCode,
-    Minecraft,
     RedAlert2,
-    Settings,
     PythonPlayground,
     JsPlayground,
 }
 
 impl AppKind {
     pub const ALL: [AppKind; 17] = [
+        AppKind::Files,
+        AppKind::VSCode,
+        AppKind::Terminal,
+        AppKind::Minecraft,
+        AppKind::TaskManager,
+        AppKind::Settings,
+        AppKind::Krome,
+        AppKind::Store,
+        AppKind::Home,
         AppKind::Alarm,
         AppKind::Bin,
-        AppKind::Files,
-        AppKind::Home,
-        AppKind::Krome,
         AppKind::Movies,
-        AppKind::Store,
-        AppKind::Terminal,
         AppKind::Voice,
         AppKind::KeloGram,
-        AppKind::TaskManager,
-        AppKind::VSCode,
-        AppKind::Minecraft,
         AppKind::RedAlert2,
-        AppKind::Settings,
         AppKind::PythonPlayground,
         AppKind::JsPlayground,
     ];
 
-    /// Pinned desktop icons matching src/main.svelte
     pub const DESKTOP_ICONS: [AppKind; 6] = [
         AppKind::Files,
         AppKind::VSCode,
@@ -69,108 +54,108 @@ impl AppKind {
         AppKind::Settings,
     ];
 
-    pub fn app_name(self) -> &'static str {
+    pub fn name(self) -> &'static str {
         match self {
+            AppKind::Files => "Files",
+            AppKind::VSCode => "Code Editor",
+            AppKind::Terminal => "Terminal",
+            AppKind::Minecraft => "Minecraft",
+            AppKind::TaskManager => "Task Manager",
+            AppKind::Settings => "Settings",
+            AppKind::Krome => "Krome",
+            AppKind::Store => "Store",
+            AppKind::Home => "Home",
             AppKind::Alarm => "Alarm",
             AppKind::Bin => "Bin",
-            AppKind::Files => "Files",
-            AppKind::Home => "Home",
-            AppKind::Krome => "Krome",
             AppKind::Movies => "Movies",
-            AppKind::Store => "Store",
-            AppKind::Terminal => "Terminal",
             AppKind::Voice => "Voice",
             AppKind::KeloGram => "KeloGram",
-            AppKind::TaskManager => "Task Manager",
-            AppKind::VSCode => "VSCode",
-            AppKind::Minecraft => "Minecraft",
             AppKind::RedAlert2 => "RedAlert 2",
-            AppKind::Settings => "Settings",
-            AppKind::PythonPlayground => "python playground",
-            AppKind::JsPlayground => "Javascript playground",
+            AppKind::PythonPlayground => "Python",
+            AppKind::JsPlayground => "JavaScript",
         }
     }
 
-    pub fn window_title(self) -> &'static str {
+    pub fn icon_path(self) -> &'static str {
         match self {
-            AppKind::Alarm => "Alarm",
-            AppKind::Bin => "Bin",
-            AppKind::Files => "File Explorer",
-            AppKind::Home => "Home",
-            AppKind::Krome => "Krome",
-            AppKind::Movies => "Movies",
-            AppKind::Store => "Store",
-            AppKind::Terminal => "Terminal",
-            AppKind::Voice => "Voice",
-            AppKind::KeloGram => "KeloGram",
-            AppKind::TaskManager => "Task Manager",
-            AppKind::VSCode => "VSCode",
-            AppKind::Minecraft => "Minecraft",
-            AppKind::RedAlert2 => "RedAlert 2",
-            AppKind::Settings => "Settings",
-            AppKind::PythonPlayground => "Python Playground",
-            AppKind::JsPlayground => "Javascript Playground",
+            AppKind::Files => "apps/Files/icon.svg",
+            AppKind::VSCode => "apps/VSCode/icon.svg",
+            AppKind::Terminal => "apps/Terminal/icon.svg",
+            AppKind::Minecraft => "apps/Minecraft/icon.svg",
+            AppKind::TaskManager => "apps/Task Manager/icon.svg",
+            AppKind::Settings => "apps/Settings/icon.svg",
+            AppKind::Krome => "apps/Krome/icon.svg",
+            AppKind::Store => "apps/Store/icon.svg",
+            AppKind::Home => "apps/Home/icon.svg",
+            AppKind::Alarm => "apps/Alarm/icon.svg",
+            AppKind::Bin => "apps/Bin/icon.svg",
+            AppKind::Movies => "apps/Movies/icon.svg",
+            AppKind::Voice => "apps/Voice/icon.svg",
+            AppKind::KeloGram => "apps/KeloGram/icon.svg",
+            AppKind::RedAlert2 => "apps/RedAlert 2/icon.svg",
+            AppKind::PythonPlayground => "apps/python playground/icon.svg",
+            AppKind::JsPlayground => "apps/Javascript playground/icon.svg",
         }
     }
 
     pub fn description(self) -> &'static str {
         match self {
-            AppKind::Alarm => "Stopwatch & countdown timer with sound alert",
-            AppKind::Bin => "Recycle bin for deleted files from File Explorer",
-            AppKind::Files => "Browse, create, open, and manage real files",
-            AppKind::Home => "Windox dashboard and quick launcher",
-            AppKind::Krome => "HTTP web viewer with browser launch",
-            AppKind::Movies => "Open local videos or media URLs",
-            AppKind::Store => "Catalog of all built-in Windox apps",
-            AppKind::Terminal => "Enhanced shell with filesystem & OS commands",
-            AppKind::Voice => "Sound effect tester & audio controls",
-            AppKind::KeloGram => "Messaging client login interface",
-            AppKind::TaskManager => "Process manager & live performance monitor",
-            AppKind::VSCode => "Multi-tab native code editor",
+            AppKind::Files => "Browse, create, open, and delete real files",
+            AppKind::VSCode => "Native multi-tab code editor with line numbers",
+            AppKind::Terminal => "Modern shell with filesystem & OS commands",
             AppKind::Minecraft => "Playable 2D block sandbox game",
-            AppKind::RedAlert2 => "Launch Emupedia Red Alert 2",
-            AppKind::Settings => "Themes, wallpapers, fullscreen, audio & more",
-            AppKind::PythonPlayground => "Write and execute Python scripts locally",
-            AppKind::JsPlayground => "Write and execute JavaScript via Node.js",
+            AppKind::TaskManager => "Process manager & performance overview",
+            AppKind::Settings => "Themes, wallpapers, fullscreen, opacity & audio",
+            AppKind::Krome => "Live HTTP viewer and browser launcher",
+            AppKind::Store => "Browse and launch all built-in Windox apps",
+            AppKind::Home => "Dashboard with clock and quick-launch tiles",
+            AppKind::Alarm => "Stopwatch and countdown timer with chime",
+            AppKind::Bin => "Recycle bin for deleted files",
+            AppKind::Movies => "Open local videos or media URLs",
+            AppKind::Voice => "Test system audio chimes and notifications",
+            AppKind::KeloGram => "Modern chat client sign-in view",
+            AppKind::RedAlert2 => "Launch Emupedia Red Alert 2 in browser",
+            AppKind::PythonPlayground => "Write and run Python scripts locally",
+            AppKind::JsPlayground => "Write and run JavaScript via Node.js",
         }
     }
 
-    pub fn default_size(self) -> Vec2 {
+    pub fn default_size(self) -> (f32, f32) {
         match self {
-            AppKind::Minecraft => Vec2::new(780.0, 500.0),
-            AppKind::VSCode => Vec2::new(780.0, 500.0),
-            AppKind::Files => Vec2::new(720.0, 460.0),
-            AppKind::TaskManager => Vec2::new(660.0, 440.0),
-            AppKind::Terminal => Vec2::new(680.0, 420.0),
-            AppKind::Settings => Vec2::new(580.0, 470.0),
-            AppKind::Store => Vec2::new(680.0, 440.0),
-            AppKind::Home => Vec2::new(640.0, 420.0),
-            _ => Vec2::new(600.0, 400.0),
+            AppKind::Minecraft => (820.0, 520.0),
+            AppKind::VSCode => (820.0, 520.0),
+            AppKind::Files => (740.0, 470.0),
+            AppKind::Terminal => (720.0, 440.0),
+            AppKind::TaskManager => (700.0, 460.0),
+            AppKind::Settings => (640.0, 500.0),
+            AppKind::Store => (720.0, 460.0),
+            AppKind::Home => (660.0, 420.0),
+            _ => (620.0, 420.0),
         }
     }
 
     pub fn from_name(input: &str) -> Option<Self> {
-        let lower = input.trim().to_ascii_lowercase();
-        if lower == "editor" || lower == "code" {
-            return Some(AppKind::VSCode);
+        let q = input.trim().to_ascii_lowercase();
+        match q.as_str() {
+            "files" | "explorer" | "file explorer" => Some(Self::Files),
+            "vscode" | "code" | "editor" | "code editor" => Some(Self::VSCode),
+            "terminal" | "term" | "shell" => Some(Self::Terminal),
+            "minecraft" | "mc" => Some(Self::Minecraft),
+            "task manager" | "taskmgr" | "tasks" => Some(Self::TaskManager),
+            "settings" | "prefs" => Some(Self::Settings),
+            "krome" | "browser" => Some(Self::Krome),
+            "store" => Some(Self::Store),
+            "home" => Some(Self::Home),
+            "alarm" | "timer" => Some(Self::Alarm),
+            "bin" | "trash" => Some(Self::Bin),
+            "movies" | "media" => Some(Self::Movies),
+            "voice" | "sound" | "audio" => Some(Self::Voice),
+            "kelogram" => Some(Self::KeloGram),
+            "redalert 2" | "redalert2" | "ra2" => Some(Self::RedAlert2),
+            "python" | "python playground" | "py" => Some(Self::PythonPlayground),
+            "javascript" | "javascript playground" | "js" => Some(Self::JsPlayground),
+            _ => None,
         }
-        if lower == "explorer" || lower == "file explorer" {
-            return Some(AppKind::Files);
-        }
-        if lower == "taskmgr" {
-            return Some(AppKind::TaskManager);
-        }
-        if lower == "mc" {
-            return Some(AppKind::Minecraft);
-        }
-        for &kind in &Self::ALL {
-            if kind.app_name().to_ascii_lowercase() == lower
-                || kind.window_title().to_ascii_lowercase() == lower
-            {
-                return Some(kind);
-            }
-        }
-        None
     }
 }
 
@@ -188,99 +173,51 @@ pub enum WallpaperKind {
 
 impl WallpaperKind {
     pub const ALL: [WallpaperKind; 8] = [
-        WallpaperKind::Auto,
-        WallpaperKind::Mystery,
-        WallpaperKind::Stormy,
-        WallpaperKind::Berry,
-        WallpaperKind::Dreamy,
-        WallpaperKind::Misty,
-        WallpaperKind::Peachy,
-        WallpaperKind::Fizzy,
+        Self::Auto,
+        Self::Mystery,
+        Self::Stormy,
+        Self::Berry,
+        Self::Dreamy,
+        Self::Misty,
+        Self::Peachy,
+        Self::Fizzy,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            WallpaperKind::Auto => "Auto (Theme)",
-            WallpaperKind::Mystery => "Mystery",
-            WallpaperKind::Stormy => "Stormy",
-            WallpaperKind::Berry => "Berry",
-            WallpaperKind::Dreamy => "Dreamy",
-            WallpaperKind::Misty => "Misty",
-            WallpaperKind::Peachy => "Peachy",
-            WallpaperKind::Fizzy => "Fizzy",
+            Self::Auto => "Auto",
+            Self::Mystery => "Mystery",
+            Self::Stormy => "Stormy",
+            Self::Berry => "Berry",
+            Self::Dreamy => "Dreamy",
+            Self::Misty => "Misty",
+            Self::Peachy => "Peachy",
+            Self::Fizzy => "Fizzy",
         }
     }
-}
 
-pub enum AppState {
-    Empty,
-    Files(FileManagerState),
-    CodeEditor(CodeEditorState),
-    Minecraft(MinecraftState),
-    Terminal(TerminalState),
-    Krome(KromeState),
-    KeloGram(KeloGramState),
-    TaskManager(TaskManagerState),
-    JsPlayground(JsPlaygroundState),
-    PythonPlayground(PyPlaygroundState),
-    Alarm(AlarmState),
-    Movies(MoviesState),
-    Settings,
-}
-
-impl AppState {
-    pub fn new(kind: AppKind, pid: u32) -> Self {
-        match kind {
-            AppKind::Files => AppState::Files(FileManagerState::new()),
-            AppKind::VSCode => AppState::CodeEditor(CodeEditorState::new()),
-            AppKind::Minecraft => AppState::Minecraft(MinecraftState::new()),
-            AppKind::Terminal => AppState::Terminal(TerminalState::new(pid)),
-            AppKind::Krome => AppState::Krome(KromeState::new()),
-            AppKind::KeloGram => AppState::KeloGram(KeloGramState::default()),
-            AppKind::TaskManager => AppState::TaskManager(TaskManagerState::default()),
-            AppKind::JsPlayground => AppState::JsPlayground(JsPlaygroundState::default()),
-            AppKind::PythonPlayground => AppState::PythonPlayground(PyPlaygroundState::default()),
-            AppKind::Alarm => AppState::Alarm(AlarmState::default()),
-            AppKind::Movies => AppState::Movies(MoviesState::default()),
-            AppKind::Settings => AppState::Settings,
-            _ => AppState::Empty,
+    pub fn asset_path(self, theme: ThemeKind) -> &'static str {
+        match self {
+            Self::Auto => match theme {
+                ThemeKind::Default => "backs/Mystery.png",
+                ThemeKind::NightOwl => "backs/Stormy.jpg",
+            },
+            Self::Mystery => "backs/Mystery.png",
+            Self::Stormy => "backs/Stormy.jpg",
+            Self::Berry => "backs/Berry.jpg",
+            Self::Dreamy => "backs/Dreamy.jpg",
+            Self::Misty => "backs/Misty.jpg",
+            Self::Peachy => "backs/Peachy.jpg",
+            Self::Fizzy => "backs/Fizzy.jpg",
         }
     }
-}
-
-pub struct WindowInstance {
-    pub pid: u32,
-    pub kind: AppKind,
-    pub pos: Pos2,
-    pub size: Vec2,
-    pub saved_pos: Pos2,
-    pub saved_size: Vec2,
-    pub minimized: bool,
-    pub maximized: bool,
-    pub open_time: Instant,
-    pub state: AppState,
-}
-
-pub struct Notification {
-    pub id: u64,
-    pub title: String,
-    pub content: String,
-    pub created_at: Instant,
-}
-
-#[derive(Debug, Clone)]
-pub struct RecycleItem {
-    pub name: String,
-    pub original_path: PathBuf,
-    pub is_dir: bool,
 }
 
 pub struct SettingsState {
-    pub watermark: bool,
-    pub debug_mode: bool,
     pub theme: ThemeKind,
     pub wallpaper: WallpaperKind,
-    pub fullscreen: bool,
+    pub watermark: bool,
+    pub debug_mode: bool,
     pub sound_enabled: bool,
     pub clock_24h: bool,
     pub show_desktop_icons: bool,
@@ -290,70 +227,37 @@ pub struct SettingsState {
 impl Default for SettingsState {
     fn default() -> Self {
         Self {
-            watermark: true,
-            debug_mode: false,
             theme: ThemeKind::Default,
             wallpaper: WallpaperKind::Auto,
-            fullscreen: false,
+            watermark: false,
+            debug_mode: false,
             sound_enabled: true,
             clock_24h: false,
             show_desktop_icons: true,
-            window_opacity: 0.96,
+            window_opacity: 0.94,
         }
     }
 }
 
-pub struct ContextMenuState {
-    pub visible: bool,
-    pub pos: Pos2,
-    pub target_app: Option<AppKind>,
+pub struct Notification {
+    pub id: u64,
+    pub title: String,
+    pub content: String,
+    pub created_at: Instant,
 }
 
-impl Default for ContextMenuState {
-    fn default() -> Self {
-        Self {
-            visible: false,
-            pos: Pos2::ZERO,
-            target_app: None,
-        }
-    }
-}
-
-#[derive(Debug, Clone)]
-pub enum OsEvent {
-    RunApp { name: String },
-    OpenInEditor { path: PathBuf },
-    KillApp { pid_arg: String },
-    KillAll,
-    ShowApp { pid: u32 },
-    MinimizeApp { pid: u32 },
-    RestoreApp { pid: u32 },
-    PushNoti { title: String, content: String },
-    ToggleDebug,
-    ToggleFullscreen,
-    SetFullscreen(bool),
-    SetTheme(ThemeKind),
-    MoveToBin { path: PathBuf },
-    RestoreFromBin { index: usize },
-    EmptyBin,
-    Custom { name: String, details: HashMap<String, String> },
+pub struct RecycleItem {
+    pub name: String,
+    pub original_path: PathBuf,
+    pub is_dir: bool,
 }
 
 pub struct WindowSummary {
     pub pid: u32,
-    pub name: String,
-    pub title: String,
+    pub name: &'static str,
     pub minimized: bool,
     pub maximized: bool,
     pub width: f32,
     pub height: f32,
     pub uptime_secs: u64,
-}
-
-pub struct SystemMetrics<'a> {
-    pub fps_history: &'a [f32],
-    pub current_fps: f32,
-    pub uptime_secs: u64,
-    pub bin_items: &'a [RecycleItem],
-    pub clock_24h: bool,
 }

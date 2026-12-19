@@ -1,4 +1,4 @@
-use eframe::egui::Color32;
+use gpui::{rgb, rgba, Rgba};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ThemeKind {
@@ -11,38 +11,49 @@ impl ThemeKind {
 
     pub fn label(self) -> &'static str {
         match self {
-            ThemeKind::Default => "Default",
-            ThemeKind::NightOwl => "Night-Owl",
+            ThemeKind::Default => "Obsidian Violet",
+            ThemeKind::NightOwl => "Night Owl",
         }
     }
 
-    pub fn from_str(name: &str) -> Option<Self> {
-        match name.trim().to_ascii_lowercase().as_str() {
-            "default" => Some(ThemeKind::Default),
-            "night-owl" | "nightowl" | "night owl" => Some(ThemeKind::NightOwl),
+    pub fn parse(input: &str) -> Option<Self> {
+        match input.trim().to_ascii_lowercase().as_str() {
+            "default" | "violet" | "obsidian" => Some(ThemeKind::Default),
+            "night-owl" | "nightowl" | "owl" => Some(ThemeKind::NightOwl),
             _ => None,
         }
     }
 
-    pub fn palette(self) -> Palette {
+    pub fn palette(self, opacity: f32) -> Palette {
+        let alpha = (opacity.clamp(0.75, 1.0) * 255.0) as u32;
         match self {
-            // Exact tokens from src/lib/sass/theme.scss (@mixin default)
             ThemeKind::Default => Palette {
-                c0: Color32::from_rgb(0x19, 0x0e, 0x38), // #190e38
-                c1: Color32::from_rgb(0x23, 0x19, 0x42), // #231942
-                c2: Color32::from_rgb(0x5e, 0x54, 0x8e), // #5e548e
-                c3: Color32::from_rgb(0x9f, 0x86, 0xc0), // #9f86c0
-                c4: Color32::from_rgb(0xbe, 0x95, 0xc4), // #be95c4
-                c5: Color32::from_rgb(0xe0, 0xb1, 0xcb), // #e0b1cb
+                window_bg: rgba((0x13111c << 8) | alpha),
+                surface: rgb(0x1b1828),
+                surface_hover: rgb(0x28233a),
+                border: rgba(0x4a3f68aa),
+                accent: rgb(0xa78bfa),
+                accent_soft: rgba(0xa78bfa33),
+                text: rgb(0xf4f2fb),
+                muted: rgb(0x9f98b8),
+                danger: rgb(0xf87171),
+                success: rgb(0x4ade80),
+                dock_bg: rgba(0x13111cd8),
+                titlebar_bg: rgba(0x1a1726ee),
             },
-            // Exact tokens from src/lib/sass/theme.scss (@mixin owl)
             ThemeKind::NightOwl => Palette {
-                c0: Color32::from_rgb(0x01, 0x16, 0x27), // #011627
-                c1: Color32::from_rgb(0x1d, 0x3b, 0x53), // #1D3B53
-                c2: Color32::from_rgb(0x5f, 0x7e, 0x97), // #5F7E97
-                c3: Color32::from_rgb(0x80, 0xa4, 0xc2), // #80A4C2
-                c4: Color32::from_rgb(0xd6, 0xde, 0xeb), // #D6DEEB
-                c5: Color32::from_rgb(0xff, 0xff, 0xff), // #fff
+                window_bg: rgba((0x011627 << 8) | alpha),
+                surface: rgb(0x0b253a),
+                surface_hover: rgb(0x1d3b53),
+                border: rgba(0x3a607eaa),
+                accent: rgb(0x7fdbca),
+                accent_soft: rgba(0x7fdbca33),
+                text: rgb(0xf1f5f9),
+                muted: rgb(0x8aa7c0),
+                danger: rgb(0xff5874),
+                success: rgb(0xaddb67),
+                dock_bg: rgba(0x011627d8),
+                titlebar_bg: rgba(0x082032ee),
             },
         }
     }
@@ -50,10 +61,16 @@ impl ThemeKind {
 
 #[derive(Debug, Clone, Copy)]
 pub struct Palette {
-    pub c0: Color32,
-    pub c1: Color32,
-    pub c2: Color32,
-    pub c3: Color32,
-    pub c4: Color32,
-    pub c5: Color32,
+    pub window_bg: Rgba,
+    pub surface: Rgba,
+    pub surface_hover: Rgba,
+    pub border: Rgba,
+    pub accent: Rgba,
+    pub accent_soft: Rgba,
+    pub text: Rgba,
+    pub muted: Rgba,
+    pub danger: Rgba,
+    pub success: Rgba,
+    pub dock_bg: Rgba,
+    pub titlebar_bg: Rgba,
 }
