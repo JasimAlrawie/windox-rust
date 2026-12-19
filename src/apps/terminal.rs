@@ -459,9 +459,13 @@ impl TerminalState {
                 }
             }
             "vars" => {
-                let mut pairs: Vec<(&String, &String)> = self.vars.iter().collect();
-                pairs.sort_by_key(|(k, _)| *k);
-                for (k, v) in pairs {
+                let mut lines: Vec<(String, String)> = self
+                    .vars
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .collect();
+                lines.sort_by(|a, b| a.0.cmp(&b.0));
+                for (k, v) in lines {
                     self.log(format!("{k} = {v}"), LogKind::Info);
                 }
             }
