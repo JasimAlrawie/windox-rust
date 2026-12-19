@@ -1817,7 +1817,7 @@ impl Render for WindoxShell {
                 .items_center()
                 .justify_between()
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
-                    window.focus(&this.focus);
+                    window.focus(&this.focus, cx);
                     this.focus_window(pid);
                     if let Some(w) = this.windows.iter().find(|w| w.pid == pid) {
                         if !w.maximized {
@@ -2070,7 +2070,7 @@ impl Render for WindoxShell {
                             .cursor_pointer()
                             .hover(move |s| s.bg(pal.surface_hover))
                             .on_click(cx.listener(|this, _, window, cx| {
-                                window.focus(&this.focus);
+                                window.focus(&this.focus, cx);
                                 this.start_open = !this.start_open;
                                 this.start_search.clear();
                                 cx.notify();

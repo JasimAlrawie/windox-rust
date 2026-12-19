@@ -29,7 +29,7 @@ fn main() {
                 },
                 |_window, cx| cx.new(WindoxShell::new),
             )
-            .expect("failed to open Windox window");
+            .detach();
             cx.activate(true);
         });
 }
