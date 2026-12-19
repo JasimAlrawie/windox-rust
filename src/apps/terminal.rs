@@ -127,7 +127,7 @@ impl TerminalState {
 
     pub fn poll_background(&mut self) {
         let mut remaining = Vec::new();
-        for rx in self.pending_curl.drain(..) {
+        for rx in std::mem::take(&mut self.pending_curl) {
             match rx.try_recv() {
                 Ok(Ok(body)) => {
                     self.log("request completed", LogKind::Success);
@@ -471,7 +471,7 @@ impl TerminalState {
             }
             "whoami" => {
                 let user = std::env::var("USERNAME")
-                    .or_else(|| std::env::var("USER"))
+                    .or_else(|_| std::env::var("USER"))
                     .unwrap_or_else(|_| "windox-user".to_owned());
                 self.log(user, LogKind::Info);
             }

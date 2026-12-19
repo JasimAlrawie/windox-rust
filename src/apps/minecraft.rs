@@ -343,7 +343,7 @@ pub fn render(ui: &mut Ui, state: &mut MinecraftState, palette: Palette) {
             } else if b == Block::Torch {
                 painter.circle_filled(r.center(), 6.0, Color32::from_rgb(0xff, 0xd1, 0x66));
             }
-            painter.rect_stroke(r, 0.0, Stroke::new(0.5, Color32::from_rgba_unmultiplied(0, 0, 0, 40)));
+            painter.rect_stroke(r, 0.0, Stroke::new(0.5_f32, Color32::from_rgba_unmultiplied(0, 0, 0, 40)));
         }
     }
 
@@ -356,7 +356,7 @@ pub fn render(ui: &mut Ui, state: &mut MinecraftState, palette: Palette) {
                 Pos2::new(origin.x + tx as f32 * TILE, origin.y + ty as f32 * TILE),
                 Vec2::splat(TILE),
             );
-            painter.rect_stroke(hrect, 0.0, Stroke::new(2.0, Color32::WHITE));
+            painter.rect_stroke(hrect, 0.0, Stroke::new(2.0_f32, Color32::WHITE));
 
             if resp.clicked() {
                 let broken = state.blocks[ty as usize][tx as usize];
@@ -409,7 +409,7 @@ pub fn render(ui: &mut Ui, state: &mut MinecraftState, palette: Palette) {
                     ui.painter().rect_filled(slot_rect, 4.0, Color32::from_rgb(35, 35, 50));
                     ui.painter().rect_filled(slot_rect.shrink(7.0), 2.0, block.color());
                     if selected {
-                        ui.painter().rect_stroke(slot_rect, 4.0, Stroke::new(2.0, Color32::WHITE));
+                        ui.painter().rect_stroke(slot_rect, 4.0, Stroke::new(2.0_f32, Color32::WHITE));
                     }
                     let count_txt = if state.creative {
                         "∞".to_owned()

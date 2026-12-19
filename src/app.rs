@@ -494,7 +494,7 @@ impl WindoxApp {
                     let frame = egui::Frame::none()
                         .fill(bg_fill)
                         .rounding(egui::Rounding::same(8.0))
-                        .stroke(Stroke::new(1.0, palette.c2));
+                        .stroke(Stroke::new(1.0_f32, palette.c2));
 
                     frame.show(ui, |ui| {
                         ui.set_min_size(win_size);
@@ -519,7 +519,7 @@ impl WindoxApp {
                             palette.c2,
                         );
 
-                        ui.allocate_ui_at_rect(bar_rect, |ui| {
+                        ui.allocate_new_ui(egui::UiBuilder::new().max_rect(bar_rect), |ui| {
                             ui.horizontal_centered(|ui| {
                                 ui.add_space(8.0);
                                 ui.add(app_icon_image(win.kind, 16.0));
@@ -622,7 +622,7 @@ impl WindoxApp {
                             Pos2::new(bar_rect.left(), bar_rect.bottom()),
                             Pos2::new(bar_rect.right(), bar_rect.top() + win_size.y),
                         );
-                        ui.allocate_ui_at_rect(body_rect, |ui| {
+                        ui.allocate_new_ui(egui::UiBuilder::new().max_rect(body_rect), |ui| {
                             ui.set_clip_rect(body_rect);
                             apps::render_app(
                                 ui,
@@ -682,16 +682,16 @@ impl WindoxApp {
                             let (btn_rect, btn_resp) =
                                 ui.allocate_exact_size(Vec2::splat(32.0), Sense::click());
                             let stroke_w = if btn_resp.is_pointer_button_down_on() {
-                                4.0
+                                4.0_f32
                             } else {
-                                6.0
+                                6.0_f32
                             };
                             if btn_resp.hovered() {
                                 ui.painter().circle_stroke(
                                     btn_rect.center(),
                                     16.0,
                                     Stroke::new(
-                                        3.0,
+                                        3.0_f32,
                                         Color32::from_rgba_unmultiplied(255, 255, 255, 90),
                                     ),
                                 );
@@ -734,7 +734,7 @@ impl WindoxApp {
                                             Pos2::new(icon_rect.left() + 6.0, icon_rect.bottom() - 1.0),
                                             Pos2::new(icon_rect.right() - 6.0, icon_rect.bottom() - 1.0),
                                         ],
-                                        Stroke::new(2.0, palette.c5),
+                                        Stroke::new(2.0_f32, palette.c5),
                                     );
                                 }
                                 if icon_resp.clicked() {
@@ -803,7 +803,7 @@ impl WindoxApp {
                 egui::Frame::none()
                     .fill(palette.c0)
                     .rounding(egui::Rounding::same(4.0))
-                    .stroke(Stroke::new(1.0, palette.c2))
+                    .stroke(Stroke::new(1.0_f32, palette.c2))
                     .inner_margin(egui::Margin::same(16.0))
                     .show(ui, |ui| {
                         ui.set_min_size(Vec2::new(menu_w, menu_h));

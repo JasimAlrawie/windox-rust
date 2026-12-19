@@ -1,4 +1,4 @@
-use eframe::egui::{self, Color32, FontFamily, FontId, Pos2, Rect, RichText, ScrollArea, Sense, Stroke, TextEdit, Ui, Vec2};
+use eframe::egui::{self, Color32, FontFamily, FontId, Pos2, RichText, ScrollArea, Sense, Stroke, TextEdit, Ui, Vec2};
 
 use crate::assets::UBUNTU_MONO_FAMILY;
 use crate::state::{OsEvent, SystemMetrics, WindowSummary};
@@ -307,14 +307,14 @@ fn draw_sparkline(ui: &mut Ui, values: &[f32], max_val: f32, palette: Palette) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 120.0), Sense::hover());
     let painter = ui.painter();
     painter.rect_filled(rect, 4.0, palette.c1);
-    painter.rect_stroke(rect, 4.0, Stroke::new(1.0, palette.c2));
+    painter.rect_stroke(rect, 4.0, Stroke::new(1.0_f32, palette.c2));
 
     // Grid lines
     for i in 1..4 {
         let y = rect.top() + rect.height() * (i as f32 / 4.0);
         painter.line_segment(
             [Pos2::new(rect.left(), y), Pos2::new(rect.right(), y)],
-            Stroke::new(0.5, Color32::from_rgba_unmultiplied(255, 255, 255, 30)),
+            Stroke::new(0.5_f32, Color32::from_rgba_unmultiplied(255, 255, 255, 30)),
         );
     }
 
@@ -334,7 +334,7 @@ fn draw_sparkline(ui: &mut Ui, values: &[f32], max_val: f32, palette: Palette) {
         })
         .collect();
 
-    painter.add(egui::Shape::line(pts, Stroke::new(2.0, Color32::from_rgb(0xad, 0xdb, 0x67))));
+    painter.add(egui::Shape::line(pts, Stroke::new(2.0_f32, Color32::from_rgb(0xad, 0xdb, 0x67))));
 }
 
 fn format_uptime(secs: u64) -> String {
