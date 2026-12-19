@@ -1,12 +1,20 @@
 use crate::state::AppKind;
-use eframe::egui::{self, ColorImage, FontData, FontDefinitions, FontFamily, IconData, Image, TextureHandle, TextureOptions};
+use eframe::egui::{
+    self, ColorImage, FontData, FontDefinitions, FontFamily, IconData, Image, TextureHandle,
+    TextureOptions,
+};
 
 pub const FONT_UBUNTU: &[u8] = include_bytes!("../assets/fonts/Ubuntu-R.ttf");
 pub const FONT_UBUNTU_MONO: &[u8] = include_bytes!("../assets/fonts/UbuntuMono-R.ttf");
 
 pub const LOGO_PNG: &[u8] = include_bytes!("../assets/logo.png");
-pub const WALLPAPER_DEFAULT_PNG: &[u8] = include_bytes!("../assets/backs/Mystery.png");
-pub const WALLPAPER_OWL_JPG: &[u8] = include_bytes!("../assets/backs/Stormy.jpg");
+pub const WALLPAPER_MYSTERY: &[u8] = include_bytes!("../assets/backs/Mystery.png");
+pub const WALLPAPER_STORMY: &[u8] = include_bytes!("../assets/backs/Stormy.jpg");
+pub const WALLPAPER_BERRY: &[u8] = include_bytes!("../assets/backs/Berry.jpg");
+pub const WALLPAPER_DREAMY: &[u8] = include_bytes!("../assets/backs/Dreamy.jpg");
+pub const WALLPAPER_MISTY: &[u8] = include_bytes!("../assets/backs/Misty.jpg");
+pub const WALLPAPER_PEACHY: &[u8] = include_bytes!("../assets/backs/Peachy.jpg");
+pub const WALLPAPER_FIZZY: &[u8] = include_bytes!("../assets/backs/Fizzy.jpg");
 
 pub const SOUND_STARTUP_MP3: &[u8] = include_bytes!("../assets/sounds/startup.mp3");
 pub const SOUND_NOTI_MP3: &[u8] = include_bytes!("../assets/sounds/noti.mp3");
@@ -19,10 +27,9 @@ pub const UBUNTU_MONO_FAMILY: &str = "ubu-mono";
 pub fn install_fonts(ctx: &egui::Context) {
     let mut fonts = FontDefinitions::default();
 
-    fonts.font_data.insert(
-        "ubu".to_owned(),
-        FontData::from_static(FONT_UBUNTU),
-    );
+    fonts
+        .font_data
+        .insert("ubu".to_owned(), FontData::from_static(FONT_UBUNTU));
     fonts.font_data.insert(
         UBUNTU_MONO_FAMILY.to_owned(),
         FontData::from_static(FONT_UBUNTU_MONO),
